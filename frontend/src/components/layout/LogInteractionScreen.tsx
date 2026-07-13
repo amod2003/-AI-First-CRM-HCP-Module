@@ -1,3 +1,4 @@
+import ChatPanel from "../chat/ChatPanel";
 import InteractionForm from "../form/InteractionForm";
 
 export default function LogInteractionScreen() {
@@ -7,7 +8,7 @@ export default function LogInteractionScreen() {
         <InteractionForm />
       </section>
       <section className="rounded-lg border border-slate-200 bg-white p-4">
-        <p className="text-sm text-slate-400">AI assistant coming soon.</p>
+        <ChatPanel />
       </section>
     </main>
   );
