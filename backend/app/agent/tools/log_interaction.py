@@ -5,7 +5,7 @@ from uuid import UUID
 
 from langchain_core.messages import HumanMessage
 from langchain_core.tools import StructuredTool
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.llm import get_primary_llm
@@ -26,9 +26,11 @@ class LogInteractionArgs(BaseModel):
     time: str | None = Field(
         default=None, description="Time of the interaction as HH:MM (24h), if mentioned."
     )
-    attendees: list[str] = Field(default_factory=list, description="Names of people present, if mentioned.")
+    attendees: list[str] | str = Field(
+        default_factory=list, description="Names of people present, if mentioned."
+    )
     topics_discussed: str = Field(description="A concise summary of what was discussed during the interaction.")
-    materials_mentioned: list[str] = Field(
+    materials_mentioned: list[str] | str = Field(
         default_factory=list,
         description="Names of any materials or samples shared/distributed, e.g. 'OncoBoost brochure'.",
     )
@@ -38,6 +40,19 @@ class LogInteractionArgs(BaseModel):
     outcomes: str | None = Field(default=None, description="Key outcomes or agreements reached, if any.")
     follow_up_actions: str | None = Field(default=None, description="Any next steps explicitly mentioned by the rep.")
     raw_text: str = Field(description="The rep's original free-text description of the interaction, verbatim.")
+
+    @field_validator("attendees", "materials_mentioned", mode="before")
+    @classmethod
+    def _coerce_list(cls, value: list[str] | str | None) -> list[str]:
+        # Smaller tool-calling models sometimes emit a single string instead of an array for
+        # list-typed args (observed with llama-3.1-8b-instant via Groq); the schema stays
+        # permissive (list[str] | str) so Groq's own schema validation doesn't reject the call,
+        # and this normalizes whatever comes back into a real list.
+        if value is None:
+            return []
+        if isinstance(value, str):
+            return [part.strip() for part in value.split(",") if part.strip()]
+        return value
 
 
 async def _suggest_follow_ups(args: LogInteractionArgs) -> list[str]:

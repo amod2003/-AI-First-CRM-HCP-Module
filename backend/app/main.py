@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routers import hcps, interactions, materials
+from app.routers import chat, hcps, interactions, materials
 
 settings = get_settings()
 
@@ -19,6 +19,7 @@ app.add_middleware(
 app.include_router(hcps.router, prefix="/api/v1")
 app.include_router(materials.router, prefix="/api/v1")
 app.include_router(interactions.router, prefix="/api/v1")
+app.include_router(chat.router, prefix="/api/v1")
 
 
 @app.get("/health")
