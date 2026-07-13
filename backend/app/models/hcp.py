@@ -2,11 +2,12 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum, String, func
+from sqlalchemy import DateTime, String, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.db.types import pg_enum
 
 
 class HcpTier(str, enum.Enum):
@@ -24,7 +25,7 @@ class Hcp(Base):
     institution: Mapped[str] = mapped_column(String(255), nullable=False)
     email: Mapped[str | None] = mapped_column(String(255), nullable=True)
     phone: Mapped[str | None] = mapped_column(String(50), nullable=True)
-    tier: Mapped[HcpTier] = mapped_column(Enum(HcpTier, name="hcp_tier"), default=HcpTier.B)
+    tier: Mapped[HcpTier] = mapped_column(pg_enum(HcpTier, "hcp_tier"), default=HcpTier.B)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     interactions: Mapped[list["Interaction"]] = relationship(back_populates="hcp")
