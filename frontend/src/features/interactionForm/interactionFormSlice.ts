@@ -15,6 +15,7 @@ export interface InteractionFormState {
   followUpActions: string;
   aiSuggestedFollowUps: string[];
   lastSavedInteractionId: string | null;
+  syncedFromChat: boolean;
 }
 
 function today(): string {
@@ -34,6 +35,7 @@ const initialState: InteractionFormState = {
   followUpActions: "",
   aiSuggestedFollowUps: [],
   lastSavedInteractionId: null,
+  syncedFromChat: false,
 };
 
 const interactionFormSlice = createSlice({
@@ -42,6 +44,7 @@ const interactionFormSlice = createSlice({
   reducers: {
     setHcp(state, action: PayloadAction<Hcp | null>) {
       state.hcp = action.payload;
+      state.syncedFromChat = false;
     },
     setInteractionType(state, action: PayloadAction<InteractionType>) {
       state.interactionType = action.payload;
@@ -102,6 +105,7 @@ const interactionFormSlice = createSlice({
       state.followUpActions = interaction.follow_up_actions ?? "";
       state.aiSuggestedFollowUps = interaction.ai_suggested_follow_ups;
       state.lastSavedInteractionId = interaction.id;
+      state.syncedFromChat = true;
     },
   },
 });

@@ -60,6 +60,13 @@ export default function InteractionForm() {
     <form className="space-y-4" onSubmit={handleSubmit}>
       <h2 className="text-sm font-semibold text-slate-900">Interaction Details</h2>
 
+      {form.syncedFromChat && (
+        <div className="rounded-md bg-slate-100 px-3 py-2 text-xs text-slate-600">
+          Synced from AI Assistant — this interaction was already logged via chat. Submitting
+          again will create a new entry; use the chat to edit it instead.
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <HcpSelect />
         <InteractionTypeSelect />

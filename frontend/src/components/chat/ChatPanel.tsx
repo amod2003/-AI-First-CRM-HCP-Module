@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { DEMO_REP_ID } from "../../constants";
 import { addAssistantMessage, addUserMessage, setSending } from "../../features/chatAssistant/chatSlice";
 import { useSendChatMessageMutation } from "../../features/chatAssistant/chatApi";
+import { hydrateFromInteraction } from "../../features/interactionForm/interactionFormSlice";
 import ChatInput from "./ChatInput";
 import ChatMessageBubble from "./ChatMessageBubble";
 
@@ -27,6 +28,9 @@ export default function ChatPanel() {
         message,
       }).unwrap();
       dispatch(addAssistantMessage({ content: response.reply, toolCalls: response.tool_calls }));
+      if (response.interaction) {
+        dispatch(hydrateFromInteraction(response.interaction));
+      }
     } catch {
       dispatch(
         addAssistantMessage({
