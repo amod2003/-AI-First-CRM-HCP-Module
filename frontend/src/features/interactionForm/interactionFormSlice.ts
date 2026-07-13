@@ -14,7 +14,7 @@ export interface InteractionFormState {
   outcomes: string;
   followUpActions: string;
   aiSuggestedFollowUps: string[];
-  lastSavedInteractionId: string | null;
+  lastSavedInteractionId: number | null;
   syncedFromChat: boolean;
 }
 
@@ -65,10 +65,10 @@ const interactionFormSlice = createSlice({
       const exists = state.materials.some((m) => m.material.id === action.payload.material.id);
       if (!exists) state.materials.push(action.payload);
     },
-    removeMaterialUsage(state, action: PayloadAction<string>) {
+    removeMaterialUsage(state, action: PayloadAction<number>) {
       state.materials = state.materials.filter((m) => m.material.id !== action.payload);
     },
-    setMaterialQuantity(state, action: PayloadAction<{ materialId: string; quantity: number | null }>) {
+    setMaterialQuantity(state, action: PayloadAction<{ materialId: number; quantity: number | null }>) {
       const usage = state.materials.find((m) => m.material.id === action.payload.materialId);
       if (usage) usage.quantity = action.payload.quantity;
     },

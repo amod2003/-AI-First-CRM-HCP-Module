@@ -3,7 +3,7 @@ import type { ChatResponse } from "../../types";
 
 interface SendMessageArgs {
   session_id: string;
-  rep_id: string;
+  rep_id: number;
   message: string;
 }
 

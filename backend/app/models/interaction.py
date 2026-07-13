@@ -1,11 +1,10 @@
 import enum
-import uuid
 from datetime import date as date_type
 from datetime import datetime
 from datetime import time as time_type
 
 from sqlalchemy import ARRAY, Date, DateTime, ForeignKey, String, Text, Time, func
-from sqlalchemy.dialects.postgresql import JSON, UUID
+from sqlalchemy.dialects.postgresql import JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -34,9 +33,9 @@ class InteractionSource(str, enum.Enum):
 class Interaction(Base):
     __tablename__ = "interactions"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    hcp_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hcps.id"), nullable=False)
-    rep_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("reps.id"), nullable=False)
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    hcp_id: Mapped[int] = mapped_column(ForeignKey("hcps.id"), nullable=False)
+    rep_id: Mapped[int] = mapped_column(ForeignKey("reps.id"), nullable=False)
 
     interaction_type: Mapped[InteractionType] = mapped_column(
         pg_enum(InteractionType, "interaction_type"), nullable=False

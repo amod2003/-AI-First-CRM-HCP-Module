@@ -21,7 +21,7 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     op.create_table(
         "reps",
-        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
+        sa.Column("id", sa.Integer(), primary_key=True, autoincrement=True),
         sa.Column("name", sa.String(255), nullable=False),
         sa.Column("email", sa.String(255), nullable=False, unique=True),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
@@ -29,7 +29,7 @@ def upgrade() -> None:
 
     op.create_table(
         "hcps",
-        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
+        sa.Column("id", sa.Integer(), primary_key=True, autoincrement=True),
         sa.Column("name", sa.String(255), nullable=False),
         sa.Column("specialty", sa.String(255), nullable=False),
         sa.Column("institution", sa.String(255), nullable=False),
@@ -47,7 +47,7 @@ def upgrade() -> None:
 
     op.create_table(
         "materials",
-        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
+        sa.Column("id", sa.Integer(), primary_key=True, autoincrement=True),
         sa.Column("name", sa.String(255), nullable=False),
         sa.Column(
             "type",
@@ -62,16 +62,16 @@ def upgrade() -> None:
 
     op.create_table(
         "interactions",
-        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
+        sa.Column("id", sa.Integer(), primary_key=True, autoincrement=True),
         sa.Column(
             "hcp_id",
-            postgresql.UUID(as_uuid=True),
+            sa.Integer(),
             sa.ForeignKey("hcps.id"),
             nullable=False,
         ),
         sa.Column(
             "rep_id",
-            postgresql.UUID(as_uuid=True),
+            sa.Integer(),
             sa.ForeignKey("reps.id"),
             nullable=False,
         ),
@@ -113,13 +113,13 @@ def upgrade() -> None:
         "interaction_materials",
         sa.Column(
             "interaction_id",
-            postgresql.UUID(as_uuid=True),
+            sa.Integer(),
             sa.ForeignKey("interactions.id"),
             primary_key=True,
         ),
         sa.Column(
             "material_id",
-            postgresql.UUID(as_uuid=True),
+            sa.Integer(),
             sa.ForeignKey("materials.id"),
             primary_key=True,
         ),
@@ -128,7 +128,7 @@ def upgrade() -> None:
 
     op.create_table(
         "chat_messages",
-        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
+        sa.Column("id", sa.Integer(), primary_key=True, autoincrement=True),
         sa.Column("session_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column(
             "role",

@@ -1,5 +1,3 @@
-import uuid
-
 from pydantic import BaseModel, ConfigDict
 
 from app.models.material import MaterialType
@@ -8,7 +6,7 @@ from app.models.material import MaterialType
 class MaterialRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: uuid.UUID
+    id: int
     name: str
     type: MaterialType
     category: str | None = None
@@ -16,5 +14,5 @@ class MaterialRead(BaseModel):
 
 
 class MaterialUsage(BaseModel):
-    material_id: uuid.UUID
+    material_id: int
     quantity: int | None = None

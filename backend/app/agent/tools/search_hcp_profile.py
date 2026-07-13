@@ -1,5 +1,3 @@
-from uuid import UUID
-
 from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,7 +11,7 @@ class SearchHcpProfileArgs(BaseModel):
     hcp_name: str = Field(description="Name of the HCP to look up, e.g. 'Dr. Sharma'.")
 
 
-def make_search_hcp_profile_tool(db: AsyncSession, rep_id: UUID) -> StructuredTool:
+def make_search_hcp_profile_tool(db: AsyncSession, rep_id: int) -> StructuredTool:
     async def _run(hcp_name: str) -> dict:
         hcp = await resolve_hcp_by_name(db, hcp_name)
         if hcp is None:

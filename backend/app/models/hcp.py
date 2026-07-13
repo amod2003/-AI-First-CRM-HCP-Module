@@ -1,9 +1,7 @@
 import enum
-import uuid
 from datetime import datetime
 
 from sqlalchemy import DateTime, String, func
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -19,7 +17,7 @@ class HcpTier(str, enum.Enum):
 class Hcp(Base):
     __tablename__ = "hcps"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     specialty: Mapped[str] = mapped_column(String(255), nullable=False)
     institution: Mapped[str] = mapped_column(String(255), nullable=False)

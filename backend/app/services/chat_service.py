@@ -35,7 +35,7 @@ def _to_langchain_messages(history: list[ChatMessage]) -> list[BaseMessage]:
 
 
 async def run_chat_turn(
-    db: AsyncSession, session_id: uuid.UUID, rep_id: uuid.UUID, message: str
+    db: AsyncSession, session_id: uuid.UUID, rep_id: int, message: str
 ) -> ChatResponse:
     history = await get_history(db, session_id)
     prior_messages = _to_langchain_messages(history)

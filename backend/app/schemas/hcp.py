@@ -1,5 +1,3 @@
-import uuid
-
 from pydantic import BaseModel, ConfigDict
 
 from app.models.hcp import HcpTier
@@ -8,7 +6,7 @@ from app.models.hcp import HcpTier
 class HcpSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: uuid.UUID
+    id: int
     name: str
     specialty: str
     institution: str

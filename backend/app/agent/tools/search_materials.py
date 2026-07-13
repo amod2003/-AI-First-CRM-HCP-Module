@@ -1,5 +1,4 @@
 from typing import Literal
-from uuid import UUID
 
 from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, Field
@@ -17,7 +16,7 @@ class SearchMaterialsArgs(BaseModel):
     )
 
 
-def make_search_materials_tool(db: AsyncSession, rep_id: UUID) -> StructuredTool:
+def make_search_materials_tool(db: AsyncSession, rep_id: int) -> StructuredTool:
     async def _run(query: str, type: str | None = None) -> dict:
         material_type = MaterialType(type) if type else None
         materials = await material_service.list_materials(db, search=query, type_=material_type)

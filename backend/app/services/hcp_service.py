@@ -1,5 +1,3 @@
-import uuid
-
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -17,11 +15,11 @@ async def list_hcps(db: AsyncSession, search: str | None = None) -> list[Hcp]:
     return list(result.scalars().all())
 
 
-async def get_hcp(db: AsyncSession, hcp_id: uuid.UUID) -> Hcp | None:
+async def get_hcp(db: AsyncSession, hcp_id: int) -> Hcp | None:
     return await db.get(Hcp, hcp_id)
 
 
-async def get_hcp_interactions(db: AsyncSession, hcp_id: uuid.UUID) -> list[Interaction]:
+async def get_hcp_interactions(db: AsyncSession, hcp_id: int) -> list[Interaction]:
     stmt = (
         select(Interaction)
         .where(Interaction.hcp_id == hcp_id)

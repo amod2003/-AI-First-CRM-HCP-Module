@@ -1,26 +1,19 @@
-import uuid
 from datetime import date, time, timedelta
-
-NAMESPACE = uuid.UUID("12345678-1234-5678-1234-567812345678")
-
-
-def _id(slug: str) -> uuid.UUID:
-    return uuid.uuid5(NAMESPACE, slug)
-
 
 TODAY = date.today()
 
 REPS = [
     {
-        "id": _id("rep:alex-rivera"),
         "name": "Alex Rivera",
         "email": "alex.rivera@demo-pharma.com",
     },
 ]
 
+# Each HCP has a "slug" used only within this seed module to cross-reference it from
+# INTERACTIONS below — the real database id is assigned by Postgres on insert.
 HCPS = [
     {
-        "id": _id("hcp:meera-sharma"),
+        "slug": "meera-sharma",
         "name": "Dr. Meera Sharma",
         "specialty": "Oncology",
         "institution": "St. Vincent Medical Center",
@@ -29,7 +22,7 @@ HCPS = [
         "tier": "A",
     },
     {
-        "id": _id("hcp:john-smith"),
+        "slug": "john-smith",
         "name": "Dr. John Smith",
         "specialty": "Cardiology",
         "institution": "Lakeside Cardiology Group",
@@ -38,7 +31,7 @@ HCPS = [
         "tier": "B",
     },
     {
-        "id": _id("hcp:aisha-patel"),
+        "slug": "aisha-patel",
         "name": "Dr. Aisha Patel",
         "specialty": "Endocrinology",
         "institution": "Riverside Endocrine Associates",
@@ -47,7 +40,7 @@ HCPS = [
         "tier": "A",
     },
     {
-        "id": _id("hcp:wei-chen"),
+        "slug": "wei-chen",
         "name": "Dr. Wei Chen",
         "specialty": "Oncology",
         "institution": "Harborview Cancer Institute",
@@ -56,7 +49,7 @@ HCPS = [
         "tier": "C",
     },
     {
-        "id": _id("hcp:laura-gomez"),
+        "slug": "laura-gomez",
         "name": "Dr. Laura Gómez",
         "specialty": "Neurology",
         "institution": "Northgate Neurology Clinic",
@@ -65,7 +58,7 @@ HCPS = [
         "tier": "B",
     },
     {
-        "id": _id("hcp:daniel-okafor"),
+        "slug": "daniel-okafor",
         "name": "Dr. Daniel Okafor",
         "specialty": "Oncology",
         "institution": "St. Vincent Medical Center",
@@ -75,30 +68,26 @@ HCPS = [
     },
 ]
 
+# Same slug convention as HCPS above, used to link INTERACTIONS' materials to the
+# database-assigned id after insert.
 MATERIALS = [
-    {"id": _id("mat:oncoboost-phase3-pdf"), "name": "OncoBoost Phase III PDF", "type": "material", "category": "OncoBoost"},
-    {"id": _id("mat:oncoboost-sample-50mg"), "name": "OncoBoost 50mg Sample Pack", "type": "sample", "category": "OncoBoost"},
-    {"id": _id("mat:oncoboost-moa-deck"), "name": "OncoBoost Mechanism of Action Deck", "type": "material", "category": "OncoBoost"},
-    {"id": _id("mat:cardiosafe-brochure"), "name": "CardioSafe Brochure", "type": "material", "category": "CardioSafe"},
-    {"id": _id("mat:cardiosafe-sample-10mg"), "name": "CardioSafe 10mg Sample", "type": "sample", "category": "CardioSafe"},
-    {"id": _id("mat:neuroclear-efficacy-deck"), "name": "NeuroClear Efficacy Deck", "type": "material", "category": "NeuroClear"},
-    {"id": _id("mat:neuroclear-sample-25mg"), "name": "NeuroClear 25mg Sample", "type": "sample", "category": "NeuroClear"},
-    {"id": _id("mat:endobalance-dosing-guide"), "name": "EndoBalance Dosing Guide", "type": "material", "category": "EndoBalance"},
-    {"id": _id("mat:endobalance-sample-5mg"), "name": "EndoBalance 5mg Sample", "type": "sample", "category": "EndoBalance"},
-    {"id": _id("mat:advisory-board-invite"), "name": "Advisory Board Invitation Packet", "type": "material", "category": "General"},
+    {"slug": "oncoboost-phase3-pdf", "name": "OncoBoost Phase III PDF", "type": "material", "category": "OncoBoost"},
+    {"slug": "oncoboost-sample-50mg", "name": "OncoBoost 50mg Sample Pack", "type": "sample", "category": "OncoBoost"},
+    {"slug": "oncoboost-moa-deck", "name": "OncoBoost Mechanism of Action Deck", "type": "material", "category": "OncoBoost"},
+    {"slug": "cardiosafe-brochure", "name": "CardioSafe Brochure", "type": "material", "category": "CardioSafe"},
+    {"slug": "cardiosafe-sample-10mg", "name": "CardioSafe 10mg Sample", "type": "sample", "category": "CardioSafe"},
+    {"slug": "neuroclear-efficacy-deck", "name": "NeuroClear Efficacy Deck", "type": "material", "category": "NeuroClear"},
+    {"slug": "neuroclear-sample-25mg", "name": "NeuroClear 25mg Sample", "type": "sample", "category": "NeuroClear"},
+    {"slug": "endobalance-dosing-guide", "name": "EndoBalance Dosing Guide", "type": "material", "category": "EndoBalance"},
+    {"slug": "endobalance-sample-5mg", "name": "EndoBalance 5mg Sample", "type": "sample", "category": "EndoBalance"},
+    {"slug": "advisory-board-invite", "name": "Advisory Board Invitation Packet", "type": "material", "category": "General"},
 ]
 
-
-def material_id(slug: str) -> uuid.UUID:
-    """Resolve a seed material's id from its slug (matches the `mat:<slug>` id namespace)."""
-    return _id(f"mat:{slug}")
-
-
+# hcp_slug / materials[].slug reference HCPS/MATERIALS above by slug; run_seed.py resolves
+# these to real database ids once those rows have been inserted.
 INTERACTIONS = [
     {
-        "id": _id("int:sharma-1"),
-        "hcp_id": _id("hcp:meera-sharma"),
-        "rep_id": _id("rep:alex-rivera"),
+        "hcp_slug": "meera-sharma",
         "interaction_type": "meeting",
         "date": TODAY - timedelta(days=75),
         "time": time(10, 30),
@@ -112,9 +101,7 @@ INTERACTIONS = [
         "source": "form",
     },
     {
-        "id": _id("int:sharma-2"),
-        "hcp_id": _id("hcp:meera-sharma"),
-        "rep_id": _id("rep:alex-rivera"),
+        "hcp_slug": "meera-sharma",
         "interaction_type": "meeting",
         "date": TODAY - timedelta(days=40),
         "time": time(14, 0),
@@ -129,9 +116,7 @@ INTERACTIONS = [
         "raw_chat_text": "Met Dr. Sharma, reviewed MOA deck and dosing for elderly patients, shared 5 OncoBoost samples, very positive.",
     },
     {
-        "id": _id("int:sharma-3"),
-        "hcp_id": _id("hcp:meera-sharma"),
-        "rep_id": _id("rep:alex-rivera"),
+        "hcp_slug": "meera-sharma",
         "interaction_type": "call",
         "date": TODAY - timedelta(days=10),
         "time": time(9, 15),
@@ -145,9 +130,7 @@ INTERACTIONS = [
         "source": "form",
     },
     {
-        "id": _id("int:smith-1"),
-        "hcp_id": _id("hcp:john-smith"),
-        "rep_id": _id("rep:alex-rivera"),
+        "hcp_slug": "john-smith",
         "interaction_type": "meeting",
         "date": TODAY - timedelta(days=55),
         "time": time(11, 0),
@@ -161,9 +144,7 @@ INTERACTIONS = [
         "source": "form",
     },
     {
-        "id": _id("int:smith-2"),
-        "hcp_id": _id("hcp:john-smith"),
-        "rep_id": _id("rep:alex-rivera"),
+        "hcp_slug": "john-smith",
         "interaction_type": "call",
         "date": TODAY - timedelta(days=18),
         "time": time(16, 30),
@@ -177,9 +158,7 @@ INTERACTIONS = [
         "source": "form",
     },
     {
-        "id": _id("int:patel-1"),
-        "hcp_id": _id("hcp:aisha-patel"),
-        "rep_id": _id("rep:alex-rivera"),
+        "hcp_slug": "aisha-patel",
         "interaction_type": "meeting",
         "date": TODAY - timedelta(days=30),
         "time": time(13, 45),
@@ -194,9 +173,7 @@ INTERACTIONS = [
         "raw_chat_text": "Met Dr. Patel, shared EndoBalance dosing guide and 4 samples, positive sentiment, she prescribed to 2 patients already.",
     },
     {
-        "id": _id("int:chen-1"),
-        "hcp_id": _id("hcp:wei-chen"),
-        "rep_id": _id("rep:alex-rivera"),
+        "hcp_slug": "wei-chen",
         "interaction_type": "email",
         "date": TODAY - timedelta(days=60),
         "time": None,
@@ -210,9 +187,7 @@ INTERACTIONS = [
         "source": "form",
     },
     {
-        "id": _id("int:gomez-1"),
-        "hcp_id": _id("hcp:laura-gomez"),
-        "rep_id": _id("rep:alex-rivera"),
+        "hcp_slug": "laura-gomez",
         "interaction_type": "meeting",
         "date": TODAY - timedelta(days=22),
         "time": time(10, 0),
@@ -226,9 +201,7 @@ INTERACTIONS = [
         "source": "form",
     },
     {
-        "id": _id("int:okafor-1"),
-        "hcp_id": _id("hcp:daniel-okafor"),
-        "rep_id": _id("rep:alex-rivera"),
+        "hcp_slug": "daniel-okafor",
         "interaction_type": "conference",
         "date": TODAY - timedelta(days=5),
         "time": time(15, 20),

@@ -1,5 +1,3 @@
-import uuid
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,7 +15,7 @@ async def search_hcps(search: str | None = None, db: AsyncSession = Depends(get_
 
 
 @router.get("/{hcp_id}", response_model=HcpRead)
-async def get_hcp(hcp_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+async def get_hcp(hcp_id: int, db: AsyncSession = Depends(get_db)):
     hcp = await hcp_service.get_hcp(db, hcp_id)
     if hcp is None:
         raise HTTPException(status_code=404, detail="HCP not found")
@@ -25,7 +23,7 @@ async def get_hcp(hcp_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/{hcp_id}/interactions", response_model=list[InteractionRead])
-async def get_hcp_interactions(hcp_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+async def get_hcp_interactions(hcp_id: int, db: AsyncSession = Depends(get_db)):
     hcp = await hcp_service.get_hcp(db, hcp_id)
     if hcp is None:
         raise HTTPException(status_code=404, detail="HCP not found")

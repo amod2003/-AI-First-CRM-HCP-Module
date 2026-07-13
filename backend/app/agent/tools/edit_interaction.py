@@ -1,5 +1,4 @@
 from typing import Literal
-from uuid import UUID
 
 from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, Field
@@ -27,7 +26,7 @@ class EditInteractionArgs(BaseModel):
     follow_up_actions: str | None = Field(default=None, description="Updated follow-up actions, if changed.")
 
 
-def make_edit_interaction_tool(db: AsyncSession, rep_id: UUID) -> StructuredTool:
+def make_edit_interaction_tool(db: AsyncSession, rep_id: int) -> StructuredTool:
     async def _run(
         hcp_name: str | None = None,
         interaction_id: str | None = None,
@@ -46,7 +45,7 @@ def make_edit_interaction_tool(db: AsyncSession, rep_id: UUID) -> StructuredTool
         )
 
         if args.interaction_id:
-            target = await interaction_service.get_interaction(db, UUID(args.interaction_id))
+            target = await interaction_service.get_interaction(db, int(args.interaction_id))
         elif args.hcp_name:
             hcp = await resolve_hcp_by_name(db, args.hcp_name)
             if hcp is None:

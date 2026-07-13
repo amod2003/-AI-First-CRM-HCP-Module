@@ -1,6 +1,5 @@
 from datetime import date, timedelta
 from typing import Literal
-from uuid import UUID
 
 from langchain_core.messages import HumanMessage
 from langchain_core.tools import StructuredTool
@@ -36,7 +35,7 @@ def _build_prompt(hcp_name: str, interactions: list) -> str:
     )
 
 
-def make_summarize_hcp_history_tool(db: AsyncSession, rep_id: UUID) -> StructuredTool:
+def make_summarize_hcp_history_tool(db: AsyncSession, rep_id: int) -> StructuredTool:
     async def _run(hcp_name: str, period: str = "all") -> dict:
         hcp = await resolve_hcp_by_name(db, hcp_name)
         if hcp is None:

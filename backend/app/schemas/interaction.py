@@ -1,4 +1,3 @@
-import uuid
 from datetime import date as date_type
 from datetime import time as time_type
 
@@ -17,8 +16,8 @@ class InteractionMaterialRead(BaseModel):
 
 
 class InteractionCreate(BaseModel):
-    hcp_id: uuid.UUID
-    rep_id: uuid.UUID
+    hcp_id: int
+    rep_id: int
     interaction_type: InteractionType
     date: date_type
     time: time_type | None = None
@@ -49,9 +48,9 @@ class InteractionUpdate(BaseModel):
 class InteractionRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: uuid.UUID
+    id: int
     hcp: HcpSummary
-    rep_id: uuid.UUID
+    rep_id: int
     interaction_type: InteractionType
     date: date_type
     time: time_type | None = None

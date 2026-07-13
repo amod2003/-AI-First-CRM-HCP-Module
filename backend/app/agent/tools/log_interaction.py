@@ -1,7 +1,6 @@
 from datetime import date as date_type
 from datetime import time as time_type
 from typing import Literal
-from uuid import UUID
 
 from langchain_core.messages import HumanMessage
 from langchain_core.tools import StructuredTool
@@ -73,7 +72,7 @@ async def _suggest_follow_ups(args: LogInteractionArgs) -> list[str]:
         return []
 
 
-def make_log_interaction_tool(db: AsyncSession, rep_id: UUID) -> StructuredTool:
+def make_log_interaction_tool(db: AsyncSession, rep_id: int) -> StructuredTool:
     async def _run(
         hcp_name: str,
         topics_discussed: str,

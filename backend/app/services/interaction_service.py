@@ -1,5 +1,3 @@
-import uuid
-
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -14,7 +12,7 @@ _EAGER_LOAD_OPTIONS = (
 )
 
 
-async def _get_loaded(db: AsyncSession, interaction_id: uuid.UUID) -> Interaction | None:
+async def _get_loaded(db: AsyncSession, interaction_id: int) -> Interaction | None:
     stmt = (
         select(Interaction)
         .where(Interaction.id == interaction_id)
@@ -26,7 +24,7 @@ async def _get_loaded(db: AsyncSession, interaction_id: uuid.UUID) -> Interactio
 
 async def create_interaction(db: AsyncSession, data: InteractionCreate) -> Interaction:
     payload = data.model_dump(exclude={"materials"})
-    interaction = Interaction(id=uuid.uuid4(), **payload)
+    interaction = Interaction(**payload)
     db.add(interaction)
     await db.flush()
 
@@ -43,14 +41,14 @@ async def create_interaction(db: AsyncSession, data: InteractionCreate) -> Inter
     return await _get_loaded(db, interaction.id)
 
 
-async def get_interaction(db: AsyncSession, interaction_id: uuid.UUID) -> Interaction | None:
+async def get_interaction(db: AsyncSession, interaction_id: int) -> Interaction | None:
     return await _get_loaded(db, interaction_id)
 
 
 async def list_interactions(
     db: AsyncSession,
-    hcp_id: uuid.UUID | None = None,
-    rep_id: uuid.UUID | None = None,
+    hcp_id: int | None = None,
+    rep_id: int | None = None,
 ) -> list[Interaction]:
     stmt = select(Interaction).options(*_EAGER_LOAD_OPTIONS).order_by(Interaction.date.desc())
     if hcp_id:
@@ -62,7 +60,7 @@ async def list_interactions(
 
 
 async def update_interaction(
-    db: AsyncSession, interaction_id: uuid.UUID, data: InteractionUpdate
+    db: AsyncSession, interaction_id: int, data: InteractionUpdate
 ) -> Interaction | None:
     interaction = await db.get(Interaction, interaction_id)
     if interaction is None:
@@ -90,7 +88,7 @@ async def update_interaction(
 
 
 async def get_most_recent_interaction(
-    db: AsyncSession, hcp_id: uuid.UUID, rep_id: uuid.UUID | None = None
+    db: AsyncSession, hcp_id: int, rep_id: int | None = None
 ) -> Interaction | None:
     stmt = (
         select(Interaction)

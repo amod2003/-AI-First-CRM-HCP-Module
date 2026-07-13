@@ -1,7 +1,7 @@
 export type HcpTier = "A" | "B" | "C";
 
 export interface Hcp {
-  id: string;
+  id: number;
   name: string;
   specialty: string;
   institution: string;
@@ -13,7 +13,7 @@ export interface Hcp {
 export type MaterialType = "material" | "sample";
 
 export interface Material {
-  id: string;
+  id: number;
   name: string;
   type: MaterialType;
   category?: string | null;
@@ -30,9 +30,9 @@ export type Sentiment = "positive" | "neutral" | "negative";
 export type InteractionSource = "form" | "chat";
 
 export interface Interaction {
-  id: string;
+  id: number;
   hcp: Hcp;
-  rep_id: string;
+  rep_id: number;
   interaction_type: InteractionType;
   date: string;
   time?: string | null;
@@ -48,13 +48,13 @@ export interface Interaction {
 }
 
 export interface MaterialUsageInput {
-  material_id: string;
+  material_id: number;
   quantity?: number | null;
 }
 
 export interface InteractionCreateInput {
-  hcp_id: string;
-  rep_id: string;
+  hcp_id: number;
+  rep_id: number;
   interaction_type: InteractionType;
   date: string;
   time?: string | null;

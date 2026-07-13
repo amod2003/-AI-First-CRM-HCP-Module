@@ -1,5 +1,4 @@
 from datetime import date
-from uuid import UUID
 
 from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, Field
@@ -67,7 +66,7 @@ def _build_suggestions(hcp_tier: HcpTier, last_interaction) -> list[dict]:
     return suggestions[:3]
 
 
-def make_suggest_next_best_action_tool(db: AsyncSession, rep_id: UUID) -> StructuredTool:
+def make_suggest_next_best_action_tool(db: AsyncSession, rep_id: int) -> StructuredTool:
     async def _run(hcp_name: str) -> dict:
         hcp = await resolve_hcp_by_name(db, hcp_name)
         if hcp is None:

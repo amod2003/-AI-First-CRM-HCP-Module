@@ -1,15 +1,14 @@
 import argparse
 import asyncio
 
-from sqlalchemy import delete, select
+from sqlalchemy import select, text
 
 from app.db.session import async_session_factory
-from app.models.chat import ChatMessage
 from app.models.hcp import Hcp
 from app.models.interaction import Interaction
 from app.models.material import InteractionMaterial, Material
 from app.models.rep import Rep
-from app.seed.seed_data import HCPS, INTERACTIONS, MATERIALS, REPS, material_id
+from app.seed.seed_data import HCPS, INTERACTIONS, MATERIALS, REPS
 
 
 async def _already_seeded(db) -> bool:
@@ -18,13 +17,16 @@ async def _already_seeded(db) -> bool:
 
 
 async def _reset(db) -> None:
-    # Delete in FK-safe order.
-    await db.execute(delete(ChatMessage))
-    await db.execute(delete(InteractionMaterial))
-    await db.execute(delete(Interaction))
-    await db.execute(delete(Material))
-    await db.execute(delete(Hcp))
-    await db.execute(delete(Rep))
+    # TRUNCATE ... RESTART IDENTITY resets the auto-increment sequences back to 1, so a
+    # reseed after --reset always starts clean instead of continuing from wherever the
+    # sequence had gotten to (DELETE alone doesn't reset sequences in Postgres). CASCADE
+    # handles the FK-dependent tables in one statement.
+    await db.execute(
+        text(
+            "TRUNCATE TABLE chat_messages, interaction_materials, interactions, "
+            "materials, hcps, reps RESTART IDENTITY CASCADE"
+        )
+    )
     await db.commit()
 
 
@@ -37,32 +39,54 @@ async def seed(reset: bool = False) -> None:
             print("Seed data already present — skipping (use --reset to reseed).")
             return
 
-        for rep in REPS:
-            db.add(Rep(**rep))
+        rep = Rep(**REPS[0])
+        db.add(rep)
 
-        for hcp in HCPS:
-            db.add(Hcp(**hcp))
+        hcps_by_slug: dict[str, Hcp] = {}
+        for hcp_data in HCPS:
+            slug = hcp_data["slug"]
+            hcp = Hcp(**{k: v for k, v in hcp_data.items() if k != "slug"})
+            db.add(hcp)
+            hcps_by_slug[slug] = hcp
 
-        for material in MATERIALS:
-            db.add(Material(**material))
+        materials_by_slug: dict[str, Material] = {}
+        for material_data in MATERIALS:
+            slug = material_data["slug"]
+            material = Material(**{k: v for k, v in material_data.items() if k != "slug"})
+            db.add(material)
+            materials_by_slug[slug] = material
 
+        # Flush so the database assigns real (sequential) ids to rep/hcps/materials before
+        # interactions reference them by foreign key.
         await db.flush()
 
-        for interaction in INTERACTIONS:
-            data = dict(interaction)
+        for interaction_data in INTERACTIONS:
+            data = dict(interaction_data)
+            hcp_slug = data.pop("hcp_slug")
             materials = data.pop("materials")
-            db.add(Interaction(**data))
-            for slug, quantity in materials:
+
+            interaction = Interaction(
+                hcp_id=hcps_by_slug[hcp_slug].id,
+                rep_id=rep.id,
+                **data,
+            )
+            db.add(interaction)
+            await db.flush()
+
+            for material_slug, quantity in materials:
                 db.add(
                     InteractionMaterial(
-                        interaction_id=data["id"],
-                        material_id=material_id(slug),
+                        interaction_id=interaction.id,
+                        material_id=materials_by_slug[material_slug].id,
                         quantity=quantity,
                     )
                 )
 
         await db.commit()
-        print(f"Seeded {len(REPS)} reps, {len(HCPS)} HCPs, {len(MATERIALS)} materials, {len(INTERACTIONS)} interactions.")
+        print(
+            f"Seeded {len(REPS)} reps, {len(HCPS)} HCPs, {len(MATERIALS)} materials, "
+            f"{len(INTERACTIONS)} interactions."
+        )
 
 
 def main() -> None:
